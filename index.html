@@ -27,7 +27,7 @@
       radial-gradient(circle at 1px 1px, rgba(32,36,46,0.05) 1px, transparent 0);
     background-size: 22px 22px;
     color:var(--ink);
-    font-family:'Noto Sans SC', sans-serif;
+    font-family:'Noto Sans SC', 'Hiragino Sans', 'Yu Gothic UI', system-ui, sans-serif;
     min-height:100vh;
     display:flex;
     align-items:center;
@@ -41,6 +41,29 @@
   header{
     text-align:center;
     margin-bottom: 36px;
+  }
+  .lang-switch{
+    display:flex;
+    justify-content:center;
+    gap: 4px;
+    margin-bottom: 22px;
+  }
+  .lang-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 5px 11px;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid transparent;
+  }
+  .lang-btn:hover{ color: var(--seal); }
+  .lang-btn[aria-pressed="true"]{
+    color: var(--seal);
+    background: var(--white);
+    border-color: var(--line);
   }
   .eyebrow{
     font-family:'JetBrains Mono', monospace;
@@ -351,69 +374,76 @@
 </head>
 <body>
 <div class="app">
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button class="lang-btn" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    <button class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
+    <button class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+  </div>
+
   <header>
     <div class="eyebrow">QR STAMP GENERATOR</div>
     <h1>印<span>码</span></h1>
-    <p class="sub">输入链接或文字，像盖一枚印章一样，生成属于你的二维码。全部在浏览器本地完成，不上传到任何服务器。</p>
+    <p class="sub" data-i18n="sub">输入链接或文字，像盖一枚印章一样，生成属于你的二维码。全部在浏览器本地完成，不上传到任何服务器。</p>
   </header>
 
   <div class="board">
     <div class="panel panel-left">
-      <div class="tabs" role="tablist" aria-label="生成模式">
-        <button class="tab" id="tabText" role="tab" aria-selected="true" aria-controls="paneText">链接 / 文字</button>
-        <button class="tab" id="tabCard" role="tab" aria-selected="false" aria-controls="paneCard">电子名片</button>
+      <div class="tabs" role="tablist" data-i18n-aria="modeAria" aria-label="生成模式">
+        <button class="tab" id="tabText" role="tab" aria-selected="true" aria-controls="paneText" data-i18n="tabText">链接 / 文字</button>
+        <button class="tab" id="tabCard" role="tab" aria-selected="false" aria-controls="paneCard" data-i18n="tabCard">电子名片</button>
       </div>
 
       <div id="paneText" role="tabpanel" aria-labelledby="tabText">
         <div class="field">
-          <label for="content">内容（链接 / 文字）<span class="counter" id="counter">0 / 800</span></label>
+          <label for="content"><span data-i18n="contentLabel">内容（链接 / 文字）</span><span class="counter" id="counter">0 / 800</span></label>
           <input type="text" id="content" placeholder="https://example.com" autocomplete="off" maxlength="800">
-          <div class="hint">支持网址、文字、微信号等任意内容</div>
+          <div class="hint" data-i18n="contentHint">支持网址、文字、微信号等任意内容</div>
         </div>
       </div>
 
       <div id="paneCard" class="hidden" role="tabpanel" aria-labelledby="tabCard">
         <div class="row">
           <div class="field">
-            <label for="vName">姓名</label>
-            <input type="text" id="vName" placeholder="张三" autocomplete="off">
+            <label for="vName" data-i18n="nName">姓名</label>
+            <input type="text" id="vName" data-i18n-ph="phName" placeholder="张三" autocomplete="off">
           </div>
           <div class="field">
-            <label for="vPhone">手机</label>
-            <input type="text" id="vPhone" placeholder="13800000000" inputmode="tel" autocomplete="off">
+            <label for="vPhone" data-i18n="nPhone">手机</label>
+            <input type="text" id="vPhone" data-i18n-ph="phPhone" placeholder="13800000000" inputmode="tel" autocomplete="off">
           </div>
         </div>
         <div class="row">
           <div class="field">
-            <label for="vOrg">公司</label>
-            <input type="text" id="vOrg" placeholder="某某科技" autocomplete="off">
+            <label for="vOrg" data-i18n="nOrg">公司</label>
+            <input type="text" id="vOrg" data-i18n-ph="phOrg" placeholder="某某科技" autocomplete="off">
           </div>
           <div class="field">
-            <label for="vTitle">职位</label>
-            <input type="text" id="vTitle" placeholder="产品经理" autocomplete="off">
+            <label for="vTitle" data-i18n="nTitle">职位</label>
+            <input type="text" id="vTitle" data-i18n-ph="phTitle" placeholder="产品经理" autocomplete="off">
           </div>
         </div>
         <div class="field">
-          <label for="vEmail">邮箱</label>
-          <input type="text" id="vEmail" placeholder="zhangsan@example.com" inputmode="email" autocomplete="off">
+          <label for="vEmail" data-i18n="nEmail">邮箱</label>
+          <input type="text" id="vEmail" placeholder="name@example.com" inputmode="email" autocomplete="off">
         </div>
         <div class="field">
-          <label for="vUrl">主页 / 链接</label>
+          <label for="vUrl" data-i18n="nUrl">主页 / 链接</label>
           <input type="text" id="vUrl" placeholder="https://example.com" autocomplete="off">
-          <div class="hint">扫码后可直接存入手机通讯录（vCard 格式），留空的字段不会写入</div>
+          <div class="hint" data-i18n="cardHint">扫码后可直接存入手机通讯录（vCard 格式），留空的字段不会写入</div>
         </div>
       </div>
 
       <div class="row">
         <div class="field">
-          <label>前景色</label>
+          <label data-i18n="fg">前景色</label>
           <div class="color-field">
             <input type="color" id="fgColor" value="#20242E">
             <span id="fgVal">#20242E</span>
           </div>
         </div>
         <div class="field">
-          <label>背景色</label>
+          <label data-i18n="bg">背景色</label>
           <div class="color-field">
             <input type="color" id="bgColor" value="#FFFDF8">
             <span id="bgVal">#FFFDF8</span>
@@ -422,39 +452,39 @@
       </div>
 
       <div class="field">
-        <label for="level">容错级别</label>
+        <label for="level" data-i18n="level">容错级别</label>
         <select id="level">
-          <option value="L">低（L）— 适合线上分享</option>
-          <option value="M" selected>中（M）— 常规推荐</option>
-          <option value="Q">较高（Q）— 适合印刷</option>
-          <option value="H">高（H）— 适合叠加 Logo</option>
+          <option value="L" data-i18n="levelL">低（L）— 适合线上分享</option>
+          <option value="M" selected data-i18n="levelM">中（M）— 常规推荐</option>
+          <option value="Q" data-i18n="levelQ">较高（Q）— 适合印刷</option>
+          <option value="H" data-i18n="levelH">高（H）— 适合叠加 Logo</option>
         </select>
-        <div class="hint">容错级别越高，二维码越能承受污损、遮挡，但图案更密</div>
+        <div class="hint" data-i18n="levelHint">容错级别越高，二维码越能承受污损、遮挡，但图案更密</div>
       </div>
 
       <div class="field">
-        <label>中心 Logo（可选）</label>
+        <label data-i18n="logoLabel">中心 Logo（可选）</label>
         <div class="logo-row">
-          <div class="logo-preview" id="logoPreview"><span>无</span></div>
-          <button class="file-btn" id="logoBtn" type="button">选择图片</button>
-          <button class="btn-ghost" id="logoClear" type="button" disabled>移除</button>
+          <div class="logo-preview" id="logoPreview"><span data-i18n="logoNone">无</span></div>
+          <button class="file-btn" id="logoBtn" type="button" data-i18n="logoPick">选择图片</button>
+          <button class="btn-ghost" id="logoClear" type="button" disabled data-i18n="logoRemove">移除</button>
           <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp" hidden>
         </div>
-        <div class="hint">图片仅在本地读取。叠加 Logo 会自动切换到「高（H）」容错级别</div>
+        <div class="hint" data-i18n="logoHint">图片仅在本地读取。叠加 Logo 会自动切换到「高（H）」容错级别</div>
       </div>
 
       <div class="field">
-        <label for="size">导出尺寸</label>
+        <label for="size" data-i18n="sizeLabel">导出尺寸</label>
         <div class="slider-row">
           <input type="range" id="size" min="300" max="1200" step="100" value="600">
           <span class="slider-val" id="sizeVal">600px</span>
         </div>
-        <div class="hint">线上分享 300–600px 足够，印刷物料建议 1000px 以上</div>
+        <div class="hint" data-i18n="sizeHint">线上分享 300–600px 足够，印刷物料建议 1000px 以上</div>
       </div>
 
       <div class="actions">
-        <button class="btn-primary" id="downloadBtn" disabled>下载 PNG</button>
-        <button class="btn-ghost" id="copyBtn" disabled>复制图片</button>
+        <button class="btn-primary" id="downloadBtn" disabled data-i18n="download">下载 PNG</button>
+        <button class="btn-ghost" id="copyBtn" disabled data-i18n="copy">复制图片</button>
       </div>
       <div class="error" id="errorMsg" role="alert"></div>
     </div>
@@ -467,11 +497,11 @@
         </div>
       </div>
       <div class="caption" id="caption">等待输入 · <b>WAITING</b></div>
-      <div class="hint" style="margin-top:10px;text-align:center;">下载前建议先用手机扫一扫验证</div>
+      <div class="hint" style="margin-top:10px;text-align:center;" data-i18n="verify">下载前建议先用手机扫一扫验证</div>
     </div>
   </div>
 
-  <footer>纯前端本地生成，刷新页面即清空，不做任何记录。</footer>
+  <footer data-i18n="footer">纯前端本地生成，刷新页面即清空，不做任何记录。</footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -503,6 +533,208 @@ const logoBtn = $('logoBtn');
 const logoClear = $('logoClear');
 const logoPreview = $('logoPreview');
 const cardFields = ['vName','vPhone','vOrg','vTitle','vEmail','vUrl'].map($);
+const langBtns = Array.from(document.querySelectorAll('.lang-btn'));
+
+const I18N = {
+  zh: {
+    htmlLang: 'zh-CN',
+    title: '印码 · 二维码生成器',
+    sub: '输入链接或文字，像盖一枚印章一样，生成属于你的二维码。全部在浏览器本地完成，不上传到任何服务器。',
+    modeAria: '生成模式',
+    tabText: '链接 / 文字',
+    tabCard: '电子名片',
+    contentLabel: '内容（链接 / 文字）',
+    contentHint: '支持网址、文字、微信号等任意内容',
+    nName: '姓名', nPhone: '手机', nOrg: '公司', nTitle: '职位', nEmail: '邮箱', nUrl: '主页 / 链接',
+    phName: '张三', phPhone: '13800000000', phOrg: '某某科技', phTitle: '产品经理',
+    cardHint: '扫码后可直接存入手机通讯录（vCard 格式），留空的字段不会写入',
+    fg: '前景色', bg: '背景色',
+    level: '容错级别',
+    levelL: '低（L）— 适合线上分享',
+    levelM: '中（M）— 常规推荐',
+    levelQ: '较高（Q）— 适合印刷',
+    levelH: '高（H）— 适合叠加 Logo',
+    levelHint: '容错级别越高，二维码越能承受污损、遮挡，但图案更密',
+    logoLabel: '中心 Logo（可选）',
+    logoNone: '无', logoPick: '选择图片', logoRemove: '移除',
+    logoHint: '图片仅在本地读取。叠加 Logo 会自动切换到「高（H）」容错级别',
+    sizeLabel: '导出尺寸',
+    sizeHint: '线上分享 300–600px 足够，印刷物料建议 1000px 以上',
+    download: '下载 PNG', copy: '复制图片',
+    verify: '下载前建议先用手机扫一扫验证',
+    footer: '纯前端本地生成，刷新页面即清空，不做任何记录。',
+    emptyText: '输入内容后<br>这里会生成你的印码',
+    emptyCard: '填写名片信息后<br>这里会生成你的印码',
+    emptyFail: '生成失败',
+    capWaiting: '等待输入', capReady: '生成成功', capError: '生成失败',
+    errTooLong: '内容过长，超出了当前容错级别能承载的容量。可以缩短内容，或把容错级别调低。',
+    errExport: '导出失败，请调整内容后重试。',
+    tDownloaded: n => `已下载 ${n}px 图片`,
+    tCopied: '已复制到剪贴板',
+    tCopyFail: '复制失败，请改用下载',
+    tNoClipboard: '当前浏览器不支持复制图片，请改用下载',
+    tLevelH: '已自动切换到高容错级别',
+    tImgType: '请选择图片文件',
+    tImgSize: '图片请控制在 2MB 以内',
+    tImgFail: '图片读取失败',
+    filePrefix: '印码'
+  },
+  en: {
+    htmlLang: 'en',
+    title: 'YinMa · QR Code Generator',
+    sub: 'Type a link or some text and stamp out your own QR code. Everything runs locally in your browser — nothing is uploaded.',
+    modeAria: 'Generation mode',
+    tabText: 'Link / Text',
+    tabCard: 'Digital card',
+    contentLabel: 'Content (link or text)',
+    contentHint: 'Works with URLs, plain text, usernames — anything',
+    nName: 'Name', nPhone: 'Mobile', nOrg: 'Company', nTitle: 'Job title', nEmail: 'Email', nUrl: 'Website',
+    phName: 'John Smith', phPhone: '+1 555 000 0000', phOrg: 'Acme Inc.', phTitle: 'Product Manager',
+    cardHint: 'Scans straight into the phone contacts app (vCard). Empty fields are skipped.',
+    fg: 'Foreground', bg: 'Background',
+    level: 'Error correction',
+    levelL: 'Low (L) — sharing online',
+    levelM: 'Medium (M) — recommended',
+    levelQ: 'Quartile (Q) — for print',
+    levelH: 'High (H) — with a logo',
+    levelHint: 'Higher levels survive more dirt and covering, but the pattern gets denser',
+    logoLabel: 'Center logo (optional)',
+    logoNone: 'None', logoPick: 'Choose image', logoRemove: 'Remove',
+    logoHint: 'The image is read locally. Adding a logo switches error correction to High (H).',
+    sizeLabel: 'Export size',
+    sizeHint: '300–600px is plenty for the web; use 1000px or more for print',
+    download: 'Download PNG', copy: 'Copy image',
+    verify: 'Scan it with your phone before you use it',
+    footer: 'Generated entirely in your browser. Refreshing clears everything, nothing is stored.',
+    emptyText: 'Your QR code<br>will appear here',
+    emptyCard: 'Fill in the card<br>to see your QR code',
+    emptyFail: 'Failed',
+    capWaiting: 'Nothing yet', capReady: 'All set', capError: 'Something went wrong',
+    errTooLong: 'The content is too long for the current error correction level. Shorten it or pick a lower level.',
+    errExport: 'Export failed. Adjust the content and try again.',
+    tDownloaded: n => `Downloaded a ${n}px image`,
+    tCopied: 'Copied to clipboard',
+    tCopyFail: 'Copy failed, download it instead',
+    tNoClipboard: 'This browser cannot copy images, download it instead',
+    tLevelH: 'Switched to High error correction',
+    tImgType: 'Please choose an image file',
+    tImgSize: 'Keep the image under 2MB',
+    tImgFail: 'Could not read the image',
+    filePrefix: 'yinma'
+  },
+  ja: {
+    htmlLang: 'ja',
+    title: 'YinMa · QRコードジェネレーター',
+    sub: 'リンクやテキストを入力するだけ。はんこを押すようにQRコードを作成できます。すべてブラウザ内で処理され、サーバーには送信されません。',
+    modeAria: '生成モード',
+    tabText: 'リンク / テキスト',
+    tabCard: '電子名刺',
+    contentLabel: '内容（リンク / テキスト）',
+    contentHint: 'URL、テキスト、アカウントIDなど何でも入力できます',
+    nName: '名前', nPhone: '携帯電話', nOrg: '会社', nTitle: '役職', nEmail: 'メール', nUrl: 'ウェブサイト',
+    phName: '山田 太郎', phPhone: '090-0000-0000', phOrg: '株式会社サンプル', phTitle: 'プロダクトマネージャー',
+    cardHint: '読み取るとそのまま連絡先に保存できます（vCard形式）。空欄の項目は書き込まれません',
+    fg: '前景色', bg: '背景色',
+    level: '誤り訂正レベル',
+    levelL: '低（L）— オンライン共有向け',
+    levelM: '中（M）— 標準のおすすめ',
+    levelQ: 'やや高（Q）— 印刷向け',
+    levelH: '高（H）— ロゴ重ね向け',
+    levelHint: 'レベルが高いほど汚れや隠れに強くなりますが、模様は細かくなります',
+    logoLabel: '中央ロゴ（任意）',
+    logoNone: 'なし', logoPick: '画像を選択', logoRemove: '削除',
+    logoHint: '画像はローカルで読み込みます。ロゴを重ねると自動で「高（H）」に切り替わります',
+    sizeLabel: '書き出しサイズ',
+    sizeHint: 'オンラインは300〜600px、印刷物は1000px以上を推奨',
+    download: 'PNGをダウンロード', copy: '画像をコピー',
+    verify: 'ダウンロード前にスマホで読み取り確認をおすすめします',
+    footer: 'すべてブラウザ内で生成。再読み込みで消去され、記録は残りません。',
+    emptyText: '内容を入力すると<br>ここにQRコードが表示されます',
+    emptyCard: '名刺情報を入力すると<br>ここにQRコードが表示されます',
+    emptyFail: '生成失敗',
+    capWaiting: '入力待ち', capReady: '生成完了', capError: '生成失敗',
+    errTooLong: '内容が長すぎて、現在の誤り訂正レベルでは収まりません。内容を短くするか、レベルを下げてください。',
+    errExport: '書き出しに失敗しました。内容を調整して再度お試しください。',
+    tDownloaded: n => `${n}pxの画像をダウンロードしました`,
+    tCopied: 'クリップボードにコピーしました',
+    tCopyFail: 'コピーに失敗しました。ダウンロードをお使いください',
+    tNoClipboard: 'このブラウザは画像コピーに未対応です。ダウンロードをお使いください',
+    tLevelH: '誤り訂正レベルを「高」に切り替えました',
+    tImgType: '画像ファイルを選択してください',
+    tImgSize: '画像は2MB以内にしてください',
+    tImgFail: '画像の読み込みに失敗しました',
+    filePrefix: 'yinma'
+  },
+  fr: {
+    htmlLang: 'fr',
+    title: 'YinMa · Générateur de QR code',
+    sub: 'Saisissez un lien ou du texte et apposez votre QR code comme un sceau. Tout se passe localement dans votre navigateur, rien n’est envoyé.',
+    modeAria: 'Mode de génération',
+    tabText: 'Lien / Texte',
+    tabCard: 'Carte de visite',
+    contentLabel: 'Contenu (lien ou texte)',
+    contentHint: 'Fonctionne avec les URL, le texte, les identifiants…',
+    nName: 'Nom', nPhone: 'Mobile', nOrg: 'Société', nTitle: 'Fonction', nEmail: 'E-mail', nUrl: 'Site web',
+    phName: 'Jean Dupont', phPhone: '+33 6 00 00 00 00', phOrg: 'Société SARL', phTitle: 'Chef de produit',
+    cardHint: 'Le scan ajoute directement le contact au téléphone (vCard). Les champs vides sont ignorés.',
+    fg: 'Couleur du motif', bg: 'Couleur du fond',
+    level: 'Correction d’erreurs',
+    levelL: 'Faible (L) — partage en ligne',
+    levelM: 'Moyen (M) — recommandé',
+    levelQ: 'Élevé (Q) — impression',
+    levelH: 'Maximal (H) — avec logo',
+    levelHint: 'Plus le niveau est élevé, plus le code résiste aux salissures, mais plus le motif est dense',
+    logoLabel: 'Logo central (facultatif)',
+    logoNone: 'Aucun', logoPick: 'Choisir une image', logoRemove: 'Retirer',
+    logoHint: 'L’image est lue localement. Ajouter un logo bascule la correction sur Maximal (H).',
+    sizeLabel: 'Taille d’export',
+    sizeHint: '300–600 px suffisent en ligne ; 1000 px ou plus pour l’impression',
+    download: 'Télécharger le PNG', copy: 'Copier l’image',
+    verify: 'Scannez-le avec votre téléphone avant de l’utiliser',
+    footer: 'Généré entièrement dans votre navigateur. Un rafraîchissement efface tout, rien n’est conservé.',
+    emptyText: 'Votre QR code<br>apparaîtra ici',
+    emptyCard: 'Remplissez la carte<br>pour voir le QR code',
+    emptyFail: 'Échec',
+    capWaiting: 'En attente', capReady: 'Prêt', capError: 'Échec',
+    errTooLong: 'Contenu trop long pour le niveau de correction actuel. Raccourcissez-le ou choisissez un niveau plus bas.',
+    errExport: 'Échec de l’export. Modifiez le contenu et réessayez.',
+    tDownloaded: n => `Image de ${n} px téléchargée`,
+    tCopied: 'Copié dans le presse-papiers',
+    tCopyFail: 'Échec de la copie, téléchargez plutôt l’image',
+    tNoClipboard: 'Ce navigateur ne gère pas la copie d’image, téléchargez-la',
+    tLevelH: 'Correction basculée sur Maximal (H)',
+    tImgType: 'Choisissez un fichier image',
+    tImgSize: 'Image limitée à 2 Mo',
+    tImgFail: 'Lecture de l’image impossible',
+    filePrefix: 'yinma'
+  }
+};
+
+let lang = 'zh';
+const t = key => I18N[lang][key];
+
+function detectLang(){
+  const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+  for(const item of list){
+    const code = item.toLowerCase();
+    if(code.startsWith('zh')) return 'zh';
+    if(code.startsWith('ja')) return 'ja';
+    if(code.startsWith('fr')) return 'fr';
+    if(code.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+
+function applyLang(code){
+  lang = I18N[code] ? code : 'en';
+  document.documentElement.lang = t('htmlLang');
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  langBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang)));
+  renderQR();
+}
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
@@ -616,12 +848,10 @@ function renderQR(){
   counter.textContent = contentInput.value.length + ' / 800';
 
   if(!text){
-    qrHolder.innerHTML = mode === 'text'
-      ? '<div class="qr-empty">输入内容后<br>这里会生成你的印码</div>'
-      : '<div class="qr-empty">填写名片信息后<br>这里会生成你的印码</div>';
+    qrHolder.innerHTML = `<div class="qr-empty">${mode === 'text' ? t('emptyText') : t('emptyCard')}</div>`;
     setReady(false);
     showError('');
-    caption.innerHTML = '等待输入 · <b>WAITING</b>';
+    caption.innerHTML = `${t('capWaiting')} · <b>WAITING</b>`;
     return;
   }
 
@@ -631,12 +861,12 @@ function renderQR(){
     qrHolder.appendChild(canvas);
     setReady(true);
     showError('');
-    caption.innerHTML = '生成成功 · <b>READY</b>';
+    caption.innerHTML = `${t('capReady')} · <b>READY</b>`;
   }catch(err){
-    qrHolder.innerHTML = '<div class="qr-empty">生成失败</div>';
+    qrHolder.innerHTML = `<div class="qr-empty">${t('emptyFail')}</div>`;
     setReady(false);
-    caption.innerHTML = '生成失败 · <b>ERROR</b>';
-    showError('内容过长，超出了当前容错级别能承载的容量。可以缩短内容，或把容错级别调低。');
+    caption.innerHTML = `${t('capError')} · <b>ERROR</b>`;
+    showError(t('errTooLong'));
   }
 }
 
@@ -651,7 +881,7 @@ function fileName(){
     ? ($('vName').value.trim() || 'card')
     : contentInput.value.trim();
   const safe = base.replace(/[\\/:*?"<>|\s]/g, '_').slice(0, 24);
-  return `印码_${safe || 'qrcode'}.png`;
+  return `${t('filePrefix')}_${safe || 'qrcode'}.png`;
 }
 
 function exportCanvas(){
@@ -659,7 +889,7 @@ function exportCanvas(){
   try{
     return buildCanvas(parseInt(sizeSlider.value, 10), currentValue);
   }catch(err){
-    showError('导出失败，请调整内容后重试。');
+    showError(t('errExport'));
     return null;
   }
 }
@@ -671,22 +901,22 @@ function downloadPNG(){
   link.download = fileName();
   link.href = canvas.toDataURL('image/png');
   link.click();
-  toast('已下载 ' + sizeSlider.value + 'px 图片');
+  toast(t('tDownloaded')(sizeSlider.value));
 }
 
 async function copyImage(){
   const canvas = exportCanvas();
   if(!canvas) return;
   if(!(navigator.clipboard && window.ClipboardItem)){
-    toast('当前浏览器不支持复制图片，请改用下载');
+    toast(t('tNoClipboard'));
     return;
   }
   try{
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    toast('已复制到剪贴板');
+    toast(t('tCopied'));
   }catch(err){
-    toast('复制失败，请改用下载');
+    toast(t('tCopyFail'));
   }
 }
 
@@ -703,11 +933,11 @@ function switchMode(next){
 function loadLogo(file){
   if(!file) return;
   if(!file.type.startsWith('image/')){
-    toast('请选择图片文件');
+    toast(t('tImgType'));
     return;
   }
   if(file.size > MAX_LOGO_BYTES){
-    toast('图片请控制在 2MB 以内');
+    toast(t('tImgSize'));
     return;
   }
   const reader = new FileReader();
@@ -718,26 +948,30 @@ function loadLogo(file){
       logoPreview.innerHTML = '';
       const thumb = new Image();
       thumb.src = img.src;
-      thumb.alt = 'Logo 预览';
+      thumb.alt = 'Logo';
       logoPreview.appendChild(thumb);
       logoClear.disabled = false;
       if(levelSelect.value !== 'H'){
         levelSelect.value = 'H';
-        toast('已自动切换到高容错级别');
+        toast(t('tLevelH'));
       }
       renderQR();
     };
-    img.onerror = () => toast('图片读取失败');
+    img.onerror = () => toast(t('tImgFail'));
     img.src = reader.result;
   };
-  reader.onerror = () => toast('图片读取失败');
+  reader.onerror = () => toast(t('tImgFail'));
   reader.readAsDataURL(file);
 }
 
 function clearLogo(){
   logoImg = null;
   logoInput.value = '';
-  logoPreview.innerHTML = '<span>无</span>';
+  logoPreview.innerHTML = '';
+  const span = document.createElement('span');
+  span.dataset.i18n = 'logoNone';
+  span.textContent = t('logoNone');
+  logoPreview.appendChild(span);
   logoClear.disabled = true;
   renderQR();
 }
@@ -757,6 +991,7 @@ tabCard.addEventListener('click', () => switchMode('card'));
 logoBtn.addEventListener('click', () => logoInput.click());
 logoInput.addEventListener('change', e => loadLogo(e.target.files[0]));
 logoClear.addEventListener('click', clearLogo);
+langBtns.forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
 document.addEventListener('keydown', e => {
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
     e.preventDefault();
@@ -765,6 +1000,7 @@ document.addEventListener('keydown', e => {
 });
 
 updateSwatchLabels();
+applyLang(detectLang());
 </script>
 </body>
 </html>
