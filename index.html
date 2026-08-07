@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>印码 · 二维码生成器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<style>
+  :root{
+    --paper: #F5F0E6;
+    --paper-deep: #EDE5D3;
+    --ink: #20242E;
+    --ink-soft: #565C6B;
+    --seal: #B8302A;
+    --seal-deep: #8F2420;
+    --gold: #A6813D;
+    --line: #D8D0BC;
+    --white: #FFFDF8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(32,36,46,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    color:var(--ink);
+    font-family:'Noto Sans SC', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 40px 20px;
+  }
+  .app{
+    width:100%;
+    max-width: 980px;
+  }
+  header{
+    text-align:center;
+    margin-bottom: 36px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1{
+    font-family:'Noto Serif SC', serif;
+    font-weight: 900;
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 0 0 10px;
+    letter-spacing: 0.02em;
+  }
+  h1 span{ color: var(--seal); }
+  .sub{
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+  .board{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(32,36,46,0.04), 0 12px 32px rgba(32,36,46,0.06);
+    overflow: hidden;
+  }
+  .panel{
+    padding: 36px 32px;
+  }
+  .panel-left{
+    border-right: 1px solid var(--line);
+  }
+  .field{
+    margin-bottom: 22px;
+  }
+  label{
+    display:block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  input[type="text"], select{
+    width:100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper);
+    font-family:'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s ease;
+  }
+  input[type="text"]:focus, select:focus{
+    border-color: var(--seal);
+  }
+  .row{
+    display:flex;
+    gap: 16px;
+  }
+  .row .field{ flex:1; }
+  .color-field{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 8px 10px;
+    background: var(--paper);
+  }
+  .color-field input[type="color"]{
+    width: 28px; height: 28px;
+    border: none;
+    border-radius: 50%;
+    padding: 0;
+    cursor:pointer;
+    background: none;
+  }
+  .color-field span{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .slider-row{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+  }
+  input[type="range"]{
+    flex:1;
+    accent-color: var(--seal);
+  }
+  .slider-val{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    min-width: 44px;
+    text-align:right;
+  }
+  .hint{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  .actions{
+    margin-top: 30px;
+    display:flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  button{
+    font-family:'Noto Sans SC', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 13px 20px;
+    border-radius: 3px;
+    border: none;
+    cursor:pointer;
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  button:active{ transform: scale(0.98); }
+  .btn-primary{
+    background: var(--seal);
+    color: var(--white);
+    flex:1;
+  }
+  .btn-primary:hover{ background: var(--seal-deep); }
+  .btn-primary:disabled{
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+  .btn-ghost{
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover{ background: var(--paper-deep); }
+  .btn-ghost:disabled{ color: var(--line); cursor: not-allowed; background: transparent; }
+  .hidden{ display:none !important; }
+  .tabs{
+    display:flex;
+    gap: 4px;
+    margin-bottom: 22px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 4px;
+  }
+  .tab{
+    flex:1;
+    padding: 9px 10px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: transparent;
+    border-radius: 2px;
+  }
+  .tab[aria-selected="true"]{
+    background: var(--white);
+    color: var(--seal);
+    box-shadow: 0 1px 2px rgba(32,36,46,0.08);
+  }
+  .counter{
+    float:right;
+    font-family:'JetBrains Mono', monospace;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .logo-row{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .logo-preview{
+    width: 44px; height: 44px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .logo-preview img{ width:100%; height:100%; object-fit: contain; }
+  .logo-preview span{ font-size: 11px; color: var(--ink-soft); }
+  .file-btn{
+    border: 1px dashed var(--line);
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .file-btn:hover{ border-color: var(--seal); color: var(--seal); }
+  .error{
+    display:none;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--seal);
+  }
+  .error.show{ display:block; }
+  .toast{
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--ink);
+    color: var(--white);
+    font-size: 13px;
+    padding: 11px 20px;
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 50;
+  }
+  .toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
+  .panel-right{
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(32,36,46,0.035) 28px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding: 40px 32px;
+  }
+  .stamp-wrap{
+    position: relative;
+    width: 260px;
+    height: 260px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .stamp-ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+  }
+  .stamp-ring svg{
+    width:100%;
+    height:100%;
+  }
+  .qr-holder{
+    width: 190px;
+    height: 190px;
+    background: var(--white);
+    border-radius: 6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: 0 6px 18px rgba(32,36,46,0.12);
+    padding: 12px;
+  }
+  .qr-holder canvas{
+    width:100% !important;
+    height:100% !important;
+    image-rendering: pixelated;
+  }
+  .qr-empty{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-align:center;
+    padding: 20px;
+    letter-spacing: 0.04em;
+  }
+  .caption{
+    margin-top: 24px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+    text-align:center;
+  }
+  .caption b{ color: var(--seal); font-weight:600; }
+  footer{
+    text-align:center;
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 720px){
+    .board{ grid-template-columns: 1fr; }
+    .panel-left{ border-right:none; border-bottom: 1px solid var(--line); }
+    .row{ flex-direction: column; gap: 0; }
+    .panel{ padding: 28px 20px; }
+  }
+  :focus-visible{
+    outline: 2px solid var(--seal);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">QR STAMP GENERATOR</div>
+    <h1>印<span>码</span></h1>
+    <p class="sub">输入链接或文字，像盖一枚印章一样，生成属于你的二维码。全部在浏览器本地完成，不上传到任何服务器。</p>
+  </header>
+
+  <div class="board">
+    <div class="panel panel-left">
+      <div class="tabs" role="tablist" aria-label="生成模式">
+        <button class="tab" id="tabText" role="tab" aria-selected="true" aria-controls="paneText">链接 / 文字</button>
+        <button class="tab" id="tabCard" role="tab" aria-selected="false" aria-controls="paneCard">电子名片</button>
+      </div>
+
+      <div id="paneText" role="tabpanel" aria-labelledby="tabText">
+        <div class="field">
+          <label for="content">内容（链接 / 文字）<span class="counter" id="counter">0 / 800</span></label>
+          <input type="text" id="content" placeholder="https://example.com" autocomplete="off" maxlength="800">
+          <div class="hint">支持网址、文字、微信号等任意内容</div>
+        </div>
+      </div>
+
+      <div id="paneCard" class="hidden" role="tabpanel" aria-labelledby="tabCard">
+        <div class="row">
+          <div class="field">
+            <label for="vName">姓名</label>
+            <input type="text" id="vName" placeholder="张三" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="vPhone">手机</label>
+            <input type="text" id="vPhone" placeholder="13800000000" inputmode="tel" autocomplete="off">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="vOrg">公司</label>
+            <input type="text" id="vOrg" placeholder="某某科技" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="vTitle">职位</label>
+            <input type="text" id="vTitle" placeholder="产品经理" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="vEmail">邮箱</label>
+          <input type="text" id="vEmail" placeholder="zhangsan@example.com" inputmode="email" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="vUrl">主页 / 链接</label>
+          <input type="text" id="vUrl" placeholder="https://example.com" autocomplete="off">
+          <div class="hint">扫码后可直接存入手机通讯录（vCard 格式），留空的字段不会写入</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>前景色</label>
+          <div class="color-field">
+            <input type="color" id="fgColor" value="#20242E">
+            <span id="fgVal">#20242E</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>背景色</label>
+          <div class="color-field">
+            <input type="color" id="bgColor" value="#FFFDF8">
+            <span id="bgVal">#FFFDF8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="level">容错级别</label>
+        <select id="level">
+          <option value="L">低（L）— 适合线上分享</option>
+          <option value="M" selected>中（M）— 常规推荐</option>
+          <option value="Q">较高（Q）— 适合印刷</option>
+          <option value="H">高（H）— 适合叠加 Logo</option>
+        </select>
+        <div class="hint">容错级别越高，二维码越能承受污损、遮挡，但图案更密</div>
+      </div>
+
+      <div class="field">
+        <label>中心 Logo（可选）</label>
+        <div class="logo-row">
+          <div class="logo-preview" id="logoPreview"><span>无</span></div>
+          <button class="file-btn" id="logoBtn" type="button">选择图片</button>
+          <button class="btn-ghost" id="logoClear" type="button" disabled>移除</button>
+          <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <div class="hint">图片仅在本地读取。叠加 Logo 会自动切换到「高（H）」容错级别</div>
+      </div>
+
+      <div class="field">
+        <label for="size">导出尺寸</label>
+        <div class="slider-row">
+          <input type="range" id="size" min="300" max="1200" step="100" value="600">
+          <span class="slider-val" id="sizeVal">600px</span>
+        </div>
+        <div class="hint">线上分享 300–600px 足够，印刷物料建议 1000px 以上</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="downloadBtn" disabled>下载 PNG</button>
+        <button class="btn-ghost" id="copyBtn" disabled>复制图片</button>
+      </div>
+      <div class="error" id="errorMsg" role="alert"></div>
+    </div>
+
+    <div class="panel panel-right">
+      <div class="stamp-wrap">
+        <div class="stamp-ring" id="stampRing"></div>
+        <div class="qr-holder" id="qrHolder">
+          <div class="qr-empty">输入内容后<br>这里会生成你的印码</div>
+        </div>
+      </div>
+      <div class="caption" id="caption">等待输入 · <b>WAITING</b></div>
+      <div class="hint" style="margin-top:10px;text-align:center;">下载前建议先用手机扫一扫验证</div>
+    </div>
+  </div>
+
+  <footer>纯前端本地生成，刷新页面即清空，不做任何记录。</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const contentInput = $('content');
+const counter = $('counter');
+const fgColor = $('fgColor');
+const bgColor = $('bgColor');
+const fgVal = $('fgVal');
+const bgVal = $('bgVal');
+const levelSelect = $('level');
+const sizeSlider = $('size');
+const sizeVal = $('sizeVal');
+const qrHolder = $('qrHolder');
+const downloadBtn = $('downloadBtn');
+const copyBtn = $('copyBtn');
+const caption = $('caption');
+const stampRing = $('stampRing');
+const errorMsg = $('errorMsg');
+const toastEl = $('toast');
+const tabText = $('tabText');
+const tabCard = $('tabCard');
+const paneText = $('paneText');
+const paneCard = $('paneCard');
+const logoInput = $('logoInput');
+const logoBtn = $('logoBtn');
+const logoClear = $('logoClear');
+const logoPreview = $('logoPreview');
+const cardFields = ['vName','vPhone','vOrg','vTitle','vEmail','vUrl'].map($);
+
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+
+let mode = 'text';
+let logoImg = null;
+let currentValue = '';
+
+// 印章外圈的篆刻风格装饰环
+stampRing.innerHTML = `
+  <svg viewBox="0 0 260 260" aria-hidden="true">
+    <circle cx="130" cy="130" r="126" fill="none" stroke="var(--seal)" stroke-width="2.5" opacity="0.85"/>
+    <circle cx="130" cy="130" r="118" fill="none" stroke="var(--gold)" stroke-width="1" opacity="0.5"/>
+  </svg>
+`;
+
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function showError(msg){
+  errorMsg.textContent = msg || '';
+  errorMsg.classList.toggle('show', !!msg);
+}
+
+function updateSwatchLabels(){
+  fgVal.textContent = fgColor.value.toUpperCase();
+  bgVal.textContent = bgColor.value.toUpperCase();
+}
+
+// vCard 规范要求对 \ , ; 和换行做转义
+function esc(str){
+  return str.trim().replace(/([\\,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
+}
+
+function buildVCard(){
+  const [name, phone, org, title, email, url] = cardFields.map(el => el.value);
+  if(!cardFields.some(el => el.value.trim())) return '';
+  const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+  if(name.trim()){
+    lines.push('N:' + esc(name) + ';;;;');
+    lines.push('FN:' + esc(name));
+  }
+  if(org.trim()) lines.push('ORG:' + esc(org));
+  if(title.trim()) lines.push('TITLE:' + esc(title));
+  if(phone.trim()) lines.push('TEL;TYPE=CELL:' + esc(phone));
+  if(email.trim()) lines.push('EMAIL:' + esc(email));
+  if(url.trim()) lines.push('URL:' + esc(url));
+  lines.push('END:VCARD');
+  return lines.join('\n');
+}
+
+function currentText(){
+  return mode === 'text' ? contentInput.value.trim() : buildVCard();
+}
+
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawLogo(canvas){
+  if(!logoImg) return;
+  const ctx = canvas.getContext('2d');
+  const s = canvas.width;
+  const box = Math.round(s * 0.2);
+  const pad = Math.round(box * 0.14);
+  const offset = Math.round((s - box) / 2);
+  ctx.fillStyle = bgColor.value;
+  roundRectPath(ctx, offset - pad, offset - pad, box + pad * 2, box + pad * 2, Math.round(box * 0.18));
+  ctx.fill();
+  const ratio = Math.min(box / logoImg.naturalWidth, box / logoImg.naturalHeight);
+  const w = logoImg.naturalWidth * ratio;
+  const h = logoImg.naturalHeight * ratio;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(logoImg, offset + (box - w) / 2, offset + (box - h) / 2, w, h);
+}
+
+// 按目标尺寸重新生成，保证导出图始终是清晰的原生二维码而非放大位图
+function buildCanvas(size, text){
+  const canvas = document.createElement('canvas');
+  new QRious({
+    element: canvas,
+    value: text,
+    size: size,
+    padding: Math.round(size * 0.05),
+    foreground: fgColor.value,
+    background: bgColor.value,
+    level: levelSelect.value
+  });
+  drawLogo(canvas);
+  return canvas;
+}
+
+function setReady(ready){
+  downloadBtn.disabled = !ready;
+  copyBtn.disabled = !ready;
+}
+
+function renderQR(){
+  const text = currentText();
+  currentValue = text;
+  counter.textContent = contentInput.value.length + ' / 800';
+
+  if(!text){
+    qrHolder.innerHTML = mode === 'text'
+      ? '<div class="qr-empty">输入内容后<br>这里会生成你的印码</div>'
+      : '<div class="qr-empty">填写名片信息后<br>这里会生成你的印码</div>';
+    setReady(false);
+    showError('');
+    caption.innerHTML = '等待输入 · <b>WAITING</b>';
+    return;
+  }
+
+  try{
+    const canvas = buildCanvas(480, text);
+    qrHolder.innerHTML = '';
+    qrHolder.appendChild(canvas);
+    setReady(true);
+    showError('');
+    caption.innerHTML = '生成成功 · <b>READY</b>';
+  }catch(err){
+    qrHolder.innerHTML = '<div class="qr-empty">生成失败</div>';
+    setReady(false);
+    caption.innerHTML = '生成失败 · <b>ERROR</b>';
+    showError('内容过长，超出了当前容错级别能承载的容量。可以缩短内容，或把容错级别调低。');
+  }
+}
+
+let renderTimer = null;
+function scheduleRender(){
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderQR, 150);
+}
+
+function fileName(){
+  const base = mode === 'card'
+    ? ($('vName').value.trim() || 'card')
+    : contentInput.value.trim();
+  const safe = base.replace(/[\\/:*?"<>|\s]/g, '_').slice(0, 24);
+  return `印码_${safe || 'qrcode'}.png`;
+}
+
+function exportCanvas(){
+  if(!currentValue) return null;
+  try{
+    return buildCanvas(parseInt(sizeSlider.value, 10), currentValue);
+  }catch(err){
+    showError('导出失败，请调整内容后重试。');
+    return null;
+  }
+}
+
+function downloadPNG(){
+  const canvas = exportCanvas();
+  if(!canvas) return;
+  const link = document.createElement('a');
+  link.download = fileName();
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  toast('已下载 ' + sizeSlider.value + 'px 图片');
+}
+
+async function copyImage(){
+  const canvas = exportCanvas();
+  if(!canvas) return;
+  if(!(navigator.clipboard && window.ClipboardItem)){
+    toast('当前浏览器不支持复制图片，请改用下载');
+    return;
+  }
+  try{
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('已复制到剪贴板');
+  }catch(err){
+    toast('复制失败，请改用下载');
+  }
+}
+
+function switchMode(next){
+  mode = next;
+  const isText = next === 'text';
+  tabText.setAttribute('aria-selected', String(isText));
+  tabCard.setAttribute('aria-selected', String(!isText));
+  paneText.classList.toggle('hidden', !isText);
+  paneCard.classList.toggle('hidden', isText);
+  renderQR();
+}
+
+function loadLogo(file){
+  if(!file) return;
+  if(!file.type.startsWith('image/')){
+    toast('请选择图片文件');
+    return;
+  }
+  if(file.size > MAX_LOGO_BYTES){
+    toast('图片请控制在 2MB 以内');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      logoImg = img;
+      logoPreview.innerHTML = '';
+      const thumb = new Image();
+      thumb.src = img.src;
+      thumb.alt = 'Logo 预览';
+      logoPreview.appendChild(thumb);
+      logoClear.disabled = false;
+      if(levelSelect.value !== 'H'){
+        levelSelect.value = 'H';
+        toast('已自动切换到高容错级别');
+      }
+      renderQR();
+    };
+    img.onerror = () => toast('图片读取失败');
+    img.src = reader.result;
+  };
+  reader.onerror = () => toast('图片读取失败');
+  reader.readAsDataURL(file);
+}
+
+function clearLogo(){
+  logoImg = null;
+  logoInput.value = '';
+  logoPreview.innerHTML = '<span>无</span>';
+  logoClear.disabled = true;
+  renderQR();
+}
+
+contentInput.addEventListener('input', scheduleRender);
+cardFields.forEach(el => el.addEventListener('input', scheduleRender));
+fgColor.addEventListener('input', () => { updateSwatchLabels(); scheduleRender(); });
+bgColor.addEventListener('input', () => { updateSwatchLabels(); scheduleRender(); });
+levelSelect.addEventListener('change', renderQR);
+sizeSlider.addEventListener('input', () => {
+  sizeVal.textContent = sizeSlider.value + 'px';
+});
+downloadBtn.addEventListener('click', downloadPNG);
+copyBtn.addEventListener('click', copyImage);
+tabText.addEventListener('click', () => switchMode('text'));
+tabCard.addEventListener('click', () => switchMode('card'));
+logoBtn.addEventListener('click', () => logoInput.click());
+logoInput.addEventListener('change', e => loadLogo(e.target.files[0]));
+logoClear.addEventListener('click', clearLogo);
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
+    e.preventDefault();
+    if(!downloadBtn.disabled) downloadPNG();
+  }
+});
+
+updateSwatchLabels();
+</script>
+</body>
+</html>
