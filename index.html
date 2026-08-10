@@ -88,6 +88,9 @@
     font-size: clamp(32px, 5vw, 48px);
     margin: 0 0 10px;
     letter-spacing: 0.02em;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
   }
   h1 span{ color: var(--seal); }
   .sub{
@@ -301,6 +304,78 @@
     z-index: 50;
   }
   .toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 彩蛋：落章动画 */
+  .seal-drop{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 220px;
+    height: 220px;
+    margin: -110px 0 0 -110px;
+    border-radius: 8px;
+    background: var(--seal);
+    color: #FFF4EC;
+    font-family:'Noto Serif SC', serif;
+    font-weight: 900;
+    font-size: 92px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.05em;
+    box-shadow: inset 0 0 0 8px rgba(255,244,236,0.9), inset 0 0 0 12px var(--seal);
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    /* 印泥的斑驳质感 */
+    mask-image: radial-gradient(circle at 30% 25%, #000 55%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0.62) 100%);
+    -webkit-mask-image: radial-gradient(circle at 30% 25%, #000 55%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0.62) 100%);
+    animation: sealDrop 1.4s cubic-bezier(.2,.9,.25,1) forwards;
+  }
+  @keyframes sealDrop{
+    0%   { opacity: 0; transform: scale(2.6) rotate(-24deg); }
+    28%  { opacity: 1; transform: scale(1) rotate(-8deg); }
+    38%  { transform: scale(1.06) rotate(-8deg); }
+    55%  { opacity: 1; transform: scale(1) rotate(-8deg); }
+    100% { opacity: 0; transform: scale(1.35) rotate(-8deg); }
+  }
+  @keyframes paperShake{
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-4px, 3px); }
+    40% { transform: translate(4px, -3px); }
+    60% { transform: translate(-3px, -2px); }
+    80% { transform: translate(3px, 2px); }
+  }
+  .app.shake{ animation: paperShake .32s ease; }
+
+  /* 彩蛋解锁后留在页角的闲章 */
+  .idle-seal{
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 52px;
+    padding: 8px 0;
+    border-radius: 4px;
+    background: var(--seal);
+    color: #FFF4EC;
+    font-family:'Noto Serif SC', serif;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.15;
+    text-align: center;
+    box-shadow: inset 0 0 0 3px rgba(255,244,236,0.85), inset 0 0 0 5px var(--seal);
+    opacity: 0.9;
+    z-index: 40;
+    animation: sealSettle .5s ease both;
+  }
+  @keyframes sealSettle{
+    from { opacity: 0; transform: scale(1.6) rotate(-14deg); }
+    to   { opacity: .9; transform: scale(1) rotate(-4deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .seal-drop, .app.shake, .idle-seal{ animation-duration: .01ms; }
+  }
   .panel-right{
     background:
       repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(32,36,46,0.035) 28px);
@@ -586,6 +661,9 @@ const I18N = {
     tImgType: '请选择图片文件',
     tImgSize: '图片请控制在 2MB 以内',
     tImgFail: '图片读取失败',
+    eggChar: '印',
+    eggSeal: '闲章',
+    tEgg: '朱砂已启 · 你找到了这枚闲章',
     filePrefix: '印码'
   },
   en: {
@@ -629,6 +707,9 @@ const I18N = {
     tImgType: 'Please choose an image file',
     tImgSize: 'Keep the image under 2MB',
     tImgFail: 'Could not read the image',
+    eggChar: '印',
+    eggSeal: '闲章',
+    tEgg: 'Cinnabar unlocked — you found the hidden seal',
     filePrefix: 'yinma'
   },
   ja: {
@@ -672,6 +753,9 @@ const I18N = {
     tImgType: '画像ファイルを選択してください',
     tImgSize: '画像は2MB以内にしてください',
     tImgFail: '画像の読み込みに失敗しました',
+    eggChar: '印',
+    eggSeal: '閑章',
+    tEgg: '朱色を解放 — 隠し印を見つけました',
     filePrefix: 'yinma'
   },
   fr: {
@@ -715,6 +799,9 @@ const I18N = {
     tImgType: 'Choisissez un fichier image',
     tImgSize: 'Image limitée à 2 Mo',
     tImgFail: 'Lecture de l’image impossible',
+    eggChar: '印',
+    eggSeal: '闲章',
+    tEgg: 'Cinabre débloqué — vous avez trouvé le sceau caché',
     filePrefix: 'yinma'
   }
 };
@@ -1005,6 +1092,73 @@ document.addEventListener('keydown', e => {
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
     e.preventDefault();
     if(!downloadBtn.disabled) downloadPNG();
+  }
+});
+
+/* ── 彩蛋：连点标题「印码」5 次，或输入上上下下左右左右BA，落一枚朱砂大印 ── */
+const appEl = document.querySelector('.app');
+const titleEl = document.querySelector('header h1');
+const KONAMI = ['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];
+let konamiPos = 0;
+let clickCount = 0;
+let clickTimer = null;
+let sealBusy = false;
+let sealUnlocked = false;
+
+function stampSeal(){
+  if(sealBusy) return;
+  sealBusy = true;
+
+  appEl.classList.remove('shake');
+  void appEl.offsetWidth; // 强制回流，让抖动动画可重复触发
+  appEl.classList.add('shake');
+
+  const seal = document.createElement('div');
+  seal.className = 'seal-drop';
+  seal.setAttribute('aria-hidden', 'true');
+  seal.textContent = t('eggChar');
+  document.body.appendChild(seal);
+  seal.addEventListener('animationend', () => {
+    seal.remove();
+    sealBusy = false;
+  });
+
+  fgColor.value = '#B8302A';
+  bgColor.value = '#FFF4EC';
+  updateSwatchLabels();
+  renderQR();
+  toast(t('tEgg'));
+
+  if(!sealUnlocked){
+    sealUnlocked = true;
+    const idle = document.createElement('div');
+    idle.className = 'idle-seal';
+    idle.dataset.i18n = 'eggSeal';
+    idle.title = '印码';
+    idle.textContent = t('eggSeal');
+    document.body.appendChild(idle);
+  }
+  if(typeof gtag === 'function') gtag('event', 'easter_egg', { method: 'seal' });
+}
+
+titleEl.addEventListener('click', () => {
+  clickCount++;
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => { clickCount = 0; }, 1200);
+  if(clickCount >= 5){
+    clickCount = 0;
+    stampSeal();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if(tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  const key = e.key.toLowerCase();
+  konamiPos = (key === KONAMI[konamiPos]) ? konamiPos + 1 : (key === KONAMI[0] ? 1 : 0);
+  if(konamiPos === KONAMI.length){
+    konamiPos = 0;
+    stampSeal();
   }
 });
 
