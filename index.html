@@ -374,7 +374,16 @@
     to   { opacity: .9; transform: scale(1) rotate(-4deg); }
   }
   @media (prefers-reduced-motion: reduce){
-    .seal-drop, .app.shake, .idle-seal{ animation-duration: .01ms; }
+    /* 去掉位移和抖动，但保留淡入淡出，否则彩蛋会一闪而过 */
+    .app.shake{ animation: none; }
+    .seal-drop{ animation: sealFade 1.6s ease forwards; }
+    .idle-seal{ animation: none; opacity: .9; transform: rotate(-4deg); }
+  }
+  @keyframes sealFade{
+    0%   { opacity: 0; }
+    18%  { opacity: 1; }
+    70%  { opacity: 1; }
+    100% { opacity: 0; }
   }
   .panel-right{
     background:
