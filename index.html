@@ -4,19 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>印码 · 二维码生成器</title>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-PPL1MM2KMQ"></script>
+<meta name="description" content="免费在线二维码生成器：输入链接或文字即可生成二维码，支持电子名片（vCard）、中心 Logo、自定义颜色与纠错级别、高清 PNG 导出。全部在浏览器本地完成，不上传任何数据。">
+<meta name="author" content="印码">
+<link rel="canonical" href="./">
+<link rel="alternate" hreflang="zh-Hans" href="./?lang=zh">
+<link rel="alternate" hreflang="en" href="./?lang=en">
+<link rel="alternate" hreflang="ja" href="./?lang=ja">
+<link rel="alternate" hreflang="fr" href="./?lang=fr">
+<link rel="alternate" hreflang="x-default" href="./">
+
+<meta name="theme-color" content="#F5F0E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191C22" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="印码">
+<meta property="og:title" content="印码 · 二维码生成器">
+<meta property="og:description" content="输入链接或文字，像盖一枚印章一样生成二维码。支持电子名片、中心 Logo、高清导出，全部在浏览器本地完成。">
+<meta property="og:image" content="icon-512.png">
+<meta name="twitter:card" content="summary">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "印码",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "description": "纯前端二维码生成器，支持链接/文字、电子名片 vCard、中心 Logo、自定义颜色与纠错级别、高清 PNG 导出。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+  "featureList": ["二维码生成", "电子名片 vCard", "中心 Logo 叠加", "自定义颜色", "高清 PNG 导出", "本地生成不上传"]
+}
+</script>
+
+<!-- Google tag (gtag.js)：默认拒绝存储，欧盟/英国等地区始终无 Cookie 上报 -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: 'granted'
+  });
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','GB','CH','NO','IS','LI']
+  });
   gtag('js', new Date());
-
   gtag('config', 'G-PPL1MM2KMQ');
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PPL1MM2KMQ"></script>
+
+<script src="vendor/qrious.min.js"></script>
 <style>
+  /* 只含「印码闲章閑」五个字的子集，1.6KB */
+  @font-face{
+    font-family:'YinMa Seal';
+    src:url('vendor/fonts/yinma-serif.woff2') format('woff2');
+    font-weight:400 900;
+    font-display:swap;
+    unicode-range:U+5370, U+7801, U+7AE0, U+9591, U+95F2;
+  }
+  @font-face{
+    font-family:'JetBrains Mono';
+    src:url('vendor/fonts/jetbrains-mono-latin.woff2') format('woff2');
+    font-weight:400 700;
+    font-display:swap;
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212;
+  }
   :root{
     --paper: #F5F0E6;
     --paper-deep: #EDE5D3;
@@ -24,20 +82,51 @@
     --ink-soft: #565C6B;
     --seal: #B8302A;
     --seal-deep: #8F2420;
-    --gold: #A6813D;
+    --seal-text: #B8302A;
+    --on-seal: #FFFDF8;
+    --gold: #7A5C26;
     --line: #D8D0BC;
     --white: #FFFDF8;
+    --rule: rgba(32,36,46,0.05);
+    --rule-strong: rgba(32,36,46,0.035);
+    --shadow-sm: rgba(32,36,46,0.04);
+    --shadow-lg: rgba(32,36,46,0.06);
+    --shadow-qr: rgba(32,36,46,0.12);
+    --font-display: 'YinMa Seal', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
+    --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper: #191C22;
+      --paper-deep: #22262E;
+      --ink: #ECE6DA;
+      --ink-soft: #9AA0AC;
+      --seal: #C33A32;
+      --seal-deep: #D8564D;
+      --seal-text: #F08A80;
+      --on-seal: #FFF4EC;
+      --gold: #C9A25A;
+      --line: #363B46;
+      --white: #21252D;
+      --rule: rgba(236,230,218,0.05);
+      --rule-strong: rgba(236,230,218,0.04);
+      --shadow-sm: rgba(0,0,0,0.3);
+      --shadow-lg: rgba(0,0,0,0.45);
+      --shadow-qr: rgba(0,0,0,0.5);
+    }
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background:var(--paper);
     background-image:
-      radial-gradient(circle at 1px 1px, rgba(32,36,46,0.05) 1px, transparent 0);
+      radial-gradient(circle at 1px 1px, var(--rule) 1px, transparent 0);
     background-size: 22px 22px;
     color:var(--ink);
-    font-family:'Noto Sans SC', 'Hiragino Sans', 'Yu Gothic UI', system-ui, sans-serif;
+    font-family:var(--font-body);
     min-height:100vh;
+    min-height:100dvh;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -58,7 +147,7 @@
     margin-bottom: 22px;
   }
   .lang-btn{
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -68,14 +157,14 @@
     color: var(--ink-soft);
     border: 1px solid transparent;
   }
-  .lang-btn:hover{ color: var(--seal); }
+  .lang-btn:hover{ color: var(--seal-text); }
   .lang-btn[aria-pressed="true"]{
-    color: var(--seal);
+    color: var(--seal-text);
     background: var(--white);
     border-color: var(--line);
   }
   .eyebrow{
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-size: 12px;
     letter-spacing: 0.18em;
     color: var(--gold);
@@ -83,7 +172,7 @@
     margin-bottom: 10px;
   }
   h1{
-    font-family:'Noto Serif SC', serif;
+    font-family:var(--font-display);
     font-weight: 900;
     font-size: clamp(32px, 5vw, 48px);
     margin: 0 0 10px;
@@ -92,7 +181,7 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  h1 span{ color: var(--seal); }
+  h1 span{ color: var(--seal-text); }
   .sub{
     color: var(--ink-soft);
     font-size: 15px;
@@ -107,7 +196,7 @@
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: 4px;
-    box-shadow: 0 1px 2px rgba(32,36,46,0.04), 0 12px 32px rgba(32,36,46,0.06);
+    box-shadow: 0 1px 2px var(--shadow-sm), 0 12px 32px var(--shadow-lg);
     overflow: hidden;
   }
   .panel{
@@ -134,14 +223,14 @@
     border: 1px solid var(--line);
     border-radius: 3px;
     background: var(--paper);
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-size: 14px;
     color: var(--ink);
     outline: none;
     transition: border-color .15s ease;
   }
-  input[type="text"]:focus, select:focus{
-    border-color: var(--seal);
+  input:focus, select:focus{
+    border-color: var(--seal-text);
   }
   .row{
     display:flex;
@@ -166,7 +255,7 @@
     background: none;
   }
   .color-field span{
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-size: 12px;
     color: var(--ink-soft);
   }
@@ -180,7 +269,7 @@
     accent-color: var(--seal);
   }
   .slider-val{
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-size: 12px;
     color: var(--ink-soft);
     min-width: 44px;
@@ -199,7 +288,7 @@
     gap: 12px;
   }
   button{
-    font-family:'Noto Sans SC', sans-serif;
+    font-family:var(--font-body);
     font-weight: 700;
     font-size: 14px;
     padding: 13px 20px;
@@ -211,7 +300,7 @@
   button:active{ transform: scale(0.98); }
   .btn-primary{
     background: var(--seal);
-    color: var(--white);
+    color: var(--on-seal);
     flex:1;
   }
   .btn-primary:hover{ background: var(--seal-deep); }
@@ -226,7 +315,7 @@
     border: 1px solid var(--line);
   }
   .btn-ghost:hover{ background: var(--paper-deep); }
-  .btn-ghost:disabled{ color: var(--line); cursor: not-allowed; background: transparent; }
+  .btn-ghost:disabled{ color: var(--ink-soft); opacity: .45; cursor: not-allowed; background: transparent; }
   .hidden{ display:none !important; }
   .tabs{
     display:flex;
@@ -247,12 +336,12 @@
   }
   .tab[aria-selected="true"]{
     background: var(--white);
-    color: var(--seal);
-    box-shadow: 0 1px 2px rgba(32,36,46,0.08);
+    color: var(--seal-text);
+    box-shadow: 0 1px 2px var(--shadow-sm);
   }
   .counter{
     float:right;
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -279,13 +368,13 @@
     color: var(--ink-soft);
     font-weight: 500;
   }
-  .file-btn:hover{ border-color: var(--seal); color: var(--seal); }
+  .file-btn:hover{ border-color: var(--seal-text); color: var(--seal-text); }
   .error{
     display:none;
     margin-top: 12px;
     font-size: 12px;
     line-height: 1.6;
-    color: var(--seal);
+    color: var(--seal-text);
   }
   .error.show{ display:block; }
   .toast{
@@ -294,7 +383,7 @@
     bottom: 32px;
     transform: translateX(-50%) translateY(12px);
     background: var(--ink);
-    color: var(--white);
+    color: var(--paper);
     font-size: 13px;
     padding: 11px 20px;
     border-radius: 3px;
@@ -316,7 +405,7 @@
     border-radius: 8px;
     background: var(--seal);
     color: #FFF4EC;
-    font-family:'Noto Serif SC', serif;
+    font-family:var(--font-display);
     font-weight: 900;
     font-size: 92px;
     line-height: 1;
@@ -359,7 +448,7 @@
     border-radius: 4px;
     background: var(--seal);
     color: #FFF4EC;
-    font-family:'Noto Serif SC', serif;
+    font-family:var(--font-display);
     font-weight: 700;
     font-size: 17px;
     line-height: 1.15;
@@ -387,7 +476,7 @@
   }
   .panel-right{
     background:
-      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(32,36,46,0.035) 28px);
+      repeating-linear-gradient(0deg, transparent, transparent 27px, var(--rule-strong) 28px);
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -419,7 +508,7 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    box-shadow: 0 6px 18px rgba(32,36,46,0.12);
+    box-shadow: 0 6px 18px var(--shadow-qr);
     padding: 12px;
   }
   .qr-holder canvas{
@@ -428,7 +517,7 @@
     image-rendering: pixelated;
   }
   .qr-empty{
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-size: 11px;
     color: var(--ink-soft);
     text-align:center;
@@ -437,13 +526,13 @@
   }
   .caption{
     margin-top: 24px;
-    font-family:'JetBrains Mono', monospace;
+    font-family:var(--font-mono);
     font-size: 12px;
     color: var(--ink-soft);
     letter-spacing: 0.06em;
     text-align:center;
   }
-  .caption b{ color: var(--seal); font-weight:600; }
+  .caption b{ color: var(--seal-text); font-weight:600; }
   footer{
     text-align:center;
     margin-top: 28px;
@@ -457,8 +546,19 @@
     .panel{ padding: 28px 20px; }
   }
   :focus-visible{
-    outline: 2px solid var(--seal);
+    outline: 2px solid var(--seal-text);
     outline-offset: 2px;
+  }
+  .noscript-note{
+    max-width: 520px;
+    margin: 0 auto 24px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--seal);
+    border-radius: 3px;
+    background: var(--white);
+    font-size: 13px;
+    line-height: 1.7;
   }
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; }
@@ -466,6 +566,9 @@
 </style>
 </head>
 <body>
+<noscript>
+  <div class="noscript-note">印码在浏览器本地生成二维码，需要开启 JavaScript 才能使用。<br>YinMa generates QR codes locally in your browser. Please enable JavaScript.</div>
+</noscript>
 <div class="app">
   <div class="lang-switch" role="group" aria-label="Language">
     <button class="lang-btn" data-lang="zh" aria-pressed="true">中文</button>
@@ -483,8 +586,8 @@
   <div class="board">
     <div class="panel panel-left">
       <div class="tabs" role="tablist" data-i18n-aria="modeAria" aria-label="生成模式">
-        <button class="tab" id="tabText" role="tab" aria-selected="true" aria-controls="paneText" data-i18n="tabText">链接 / 文字</button>
-        <button class="tab" id="tabCard" role="tab" aria-selected="false" aria-controls="paneCard" data-i18n="tabCard">电子名片</button>
+        <button class="tab" id="tabText" role="tab" tabindex="0" aria-selected="true" aria-controls="paneText" data-i18n="tabText">链接 / 文字</button>
+        <button class="tab" id="tabCard" role="tab" tabindex="-1" aria-selected="false" aria-controls="paneCard" data-i18n="tabCard">电子名片</button>
       </div>
 
       <div id="paneText" role="tabpanel" aria-labelledby="tabText">
@@ -503,7 +606,7 @@
           </div>
           <div class="field">
             <label for="vPhone" data-i18n="nPhone">手机</label>
-            <input type="text" id="vPhone" data-i18n-ph="phPhone" placeholder="13800000000" inputmode="tel" autocomplete="off">
+            <input type="tel" id="vPhone" data-i18n-ph="phPhone" placeholder="13800000000" inputmode="tel" autocomplete="off">
           </div>
         </div>
         <div class="row">
@@ -518,25 +621,25 @@
         </div>
         <div class="field">
           <label for="vEmail" data-i18n="nEmail">邮箱</label>
-          <input type="text" id="vEmail" placeholder="name@example.com" inputmode="email" autocomplete="off">
+          <input type="email" id="vEmail" placeholder="name@example.com" inputmode="email" autocomplete="off">
         </div>
         <div class="field">
           <label for="vUrl" data-i18n="nUrl">主页 / 链接</label>
-          <input type="text" id="vUrl" placeholder="https://example.com" autocomplete="off">
+          <input type="url" id="vUrl" placeholder="https://example.com" inputmode="url" autocomplete="off">
           <div class="hint" data-i18n="cardHint">扫码后可直接存入手机通讯录（vCard 格式），留空的字段不会写入</div>
         </div>
       </div>
 
       <div class="row">
         <div class="field">
-          <label data-i18n="fg">前景色</label>
+          <label for="fgColor" data-i18n="fg">前景色</label>
           <div class="color-field">
             <input type="color" id="fgColor" value="#20242E">
             <span id="fgVal">#20242E</span>
           </div>
         </div>
         <div class="field">
-          <label data-i18n="bg">背景色</label>
+          <label for="bgColor" data-i18n="bg">背景色</label>
           <div class="color-field">
             <input type="color" id="bgColor" value="#FFFDF8">
             <span id="bgVal">#FFFDF8</span>
@@ -556,8 +659,8 @@
       </div>
 
       <div class="field">
-        <label data-i18n="logoLabel">中心 Logo（可选）</label>
-        <div class="logo-row">
+        <label id="logoLabel" data-i18n="logoLabel">中心 Logo（可选）</label>
+        <div class="logo-row" role="group" aria-labelledby="logoLabel">
           <div class="logo-preview" id="logoPreview"><span data-i18n="logoNone">无</span></div>
           <button class="file-btn" id="logoBtn" type="button" data-i18n="logoPick">选择图片</button>
           <button class="btn-ghost" id="logoClear" type="button" disabled data-i18n="logoRemove">移除</button>
@@ -585,7 +688,7 @@
     <div class="panel panel-right">
       <div class="stamp-wrap">
         <div class="stamp-ring" id="stampRing"></div>
-        <div class="qr-holder" id="qrHolder">
+        <div class="qr-holder" id="qrHolder" role="img" aria-label="二维码预览">
           <div class="qr-empty">输入内容后<br>这里会生成你的印码</div>
         </div>
       </div>
@@ -632,6 +735,9 @@ const I18N = {
   zh: {
     htmlLang: 'zh-CN',
     title: '印码 · 二维码生成器',
+    metaDesc: '免费在线二维码生成器：输入链接或文字即可生成二维码，支持电子名片（vCard）、中心 Logo、自定义颜色与纠错级别、高清 PNG 导出。全部在浏览器本地完成，不上传任何数据。',
+    qrAria: '二维码预览',
+    errLib: '二维码引擎加载失败，请刷新页面重试。',
     sub: '输入链接或文字，像盖一枚印章一样，生成属于你的二维码。全部在浏览器本地完成，不上传到任何服务器。',
     modeAria: '生成模式',
     tabText: '链接 / 文字',
@@ -678,6 +784,9 @@ const I18N = {
   en: {
     htmlLang: 'en',
     title: 'YinMa · QR Code Generator',
+    metaDesc: 'Free online QR code generator: turn any link or text into a QR code. Supports vCard digital cards, a center logo, custom colors and error correction, and high-resolution PNG export. Everything runs locally in your browser.',
+    qrAria: 'QR code preview',
+    errLib: 'The QR engine failed to load. Please refresh the page.',
     sub: 'Type a link or some text and stamp out your own QR code. Everything runs locally in your browser — nothing is uploaded.',
     modeAria: 'Generation mode',
     tabText: 'Link / Text',
@@ -724,6 +833,9 @@ const I18N = {
   ja: {
     htmlLang: 'ja',
     title: 'YinMa · QRコードジェネレーター',
+    metaDesc: '無料のQRコード作成ツール。リンクやテキストからQRコードを生成でき、vCard電子名刺、中央ロゴ、色や誤り訂正レベルの調整、高解像度PNG書き出しに対応。すべてブラウザ内で処理されます。',
+    qrAria: 'QRコードプレビュー',
+    errLib: 'QRエンジンの読み込みに失敗しました。ページを再読み込みしてください。',
     sub: 'リンクやテキストを入力するだけ。はんこを押すようにQRコードを作成できます。すべてブラウザ内で処理され、サーバーには送信されません。',
     modeAria: '生成モード',
     tabText: 'リンク / テキスト',
@@ -770,6 +882,9 @@ const I18N = {
   fr: {
     htmlLang: 'fr',
     title: 'YinMa · Générateur de QR code',
+    metaDesc: 'Générateur de QR code gratuit en ligne : transformez un lien ou du texte en QR code. Prend en charge les cartes de visite vCard, un logo central, les couleurs et niveaux de correction personnalisés et l’export PNG haute résolution. Tout se passe dans votre navigateur.',
+    qrAria: 'Aperçu du QR code',
+    errLib: 'Le moteur QR n’a pas pu être chargé. Rechargez la page.',
     sub: 'Saisissez un lien ou du texte et apposez votre QR code comme un sceau. Tout se passe localement dans votre navigateur, rien n’est envoyé.',
     modeAria: 'Mode de génération',
     tabText: 'Lien / Texte',
@@ -817,8 +932,14 @@ const I18N = {
 
 let lang = 'zh';
 const t = key => I18N[lang][key];
+const LANG_KEY = 'yinma.lang';
 
 function detectLang(){
+  const fromQuery = new URLSearchParams(location.search).get('lang');
+  if(fromQuery && I18N[fromQuery]) return fromQuery;
+  let saved = null;
+  try{ saved = localStorage.getItem(LANG_KEY); }catch(err){ /* 隐私模式下不可用 */ }
+  if(saved && I18N[saved]) return saved;
   const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
   for(const item of list){
     const code = item.toLowerCase();
@@ -830,14 +951,26 @@ function detectLang(){
   return 'en';
 }
 
-function applyLang(code){
+function setMeta(selector, value){
+  const el = document.head.querySelector(selector);
+  if(el) el.setAttribute('content', value);
+}
+
+function applyLang(code, persist){
   lang = I18N[code] ? code : 'en';
   document.documentElement.lang = t('htmlLang');
   document.title = t('title');
+  setMeta('meta[name="description"]', t('metaDesc'));
+  setMeta('meta[property="og:title"]', t('title'));
+  setMeta('meta[property="og:description"]', t('metaDesc'));
+  qrHolder.setAttribute('aria-label', t('qrAria'));
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   langBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang)));
+  if(persist){
+    try{ localStorage.setItem(LANG_KEY, lang); }catch(err){ /* 忽略 */ }
+  }
   renderQR();
 }
 
@@ -948,9 +1081,18 @@ function setReady(ready){
 }
 
 function renderQR(){
+  if(typeof QRious === 'undefined'){
+    qrHolder.innerHTML = `<div class="qr-empty">${t('emptyFail')}</div>`;
+    setReady(false);
+    caption.innerHTML = `${t('capError')} · <b>ERROR</b>`;
+    showError(t('errLib'));
+    return;
+  }
+
   const text = currentText();
   currentValue = text;
   counter.textContent = contentInput.value.length + ' / 800';
+  qrHolder.style.background = bgColor.value;
 
   if(!text){
     qrHolder.innerHTML = `<div class="qr-empty">${mode === 'text' ? t('emptyText') : t('emptyCard')}</div>`;
@@ -1002,11 +1144,17 @@ function exportCanvas(){
 function downloadPNG(){
   const canvas = exportCanvas();
   if(!canvas) return;
-  const link = document.createElement('a');
-  link.download = fileName();
-  link.href = canvas.toDataURL('image/png');
-  link.click();
-  toast(t('tDownloaded')(sizeSlider.value));
+  const name = fileName();
+  canvas.toBlob(blob => {
+    if(!blob){ showError(t('errExport')); return; }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = name;
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(t('tDownloaded')(sizeSlider.value));
+  }, 'image/png');
 }
 
 async function copyImage(){
@@ -1017,8 +1165,10 @@ async function copyImage(){
     return;
   }
   try{
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    // Safari 要求同步构造 ClipboardItem，把 Promise 直接交给它才能保住用户手势
+    await navigator.clipboard.write([new ClipboardItem({
+      'image/png': new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+    })]);
     toast(t('tCopied'));
   }catch(err){
     toast(t('tCopyFail'));
@@ -1030,6 +1180,8 @@ function switchMode(next){
   const isText = next === 'text';
   tabText.setAttribute('aria-selected', String(isText));
   tabCard.setAttribute('aria-selected', String(!isText));
+  tabText.tabIndex = isText ? 0 : -1;
+  tabCard.tabIndex = isText ? -1 : 0;
   paneText.classList.toggle('hidden', !isText);
   paneCard.classList.toggle('hidden', isText);
   renderQR();
@@ -1093,10 +1245,17 @@ downloadBtn.addEventListener('click', downloadPNG);
 copyBtn.addEventListener('click', copyImage);
 tabText.addEventListener('click', () => switchMode('text'));
 tabCard.addEventListener('click', () => switchMode('card'));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const next = mode === 'text' ? 'card' : 'text';
+  switchMode(next);
+  (next === 'text' ? tabText : tabCard).focus();
+});
 logoBtn.addEventListener('click', () => logoInput.click());
 logoInput.addEventListener('change', e => loadLogo(e.target.files[0]));
 logoClear.addEventListener('click', clearLogo);
-langBtns.forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+langBtns.forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang, true)));
 document.addEventListener('keydown', e => {
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
     e.preventDefault();
@@ -1172,7 +1331,7 @@ document.addEventListener('keydown', e => {
 });
 
 updateSwatchLabels();
-applyLang(detectLang());
+applyLang(detectLang(), false);
 </script>
 <!-- Vercel Web Analytics / Speed Insights：仅在 Vercel 部署且后台开启后生效 -->
 <script defer src="/_vercel/insights/script.js"></script>

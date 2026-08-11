@@ -25,7 +25,11 @@
 
 ### 多语言
 
-界面支持简体中文、English、日本語、Français，首次打开按浏览器语言自动匹配，也可在页面顶部手动切换。
+界面支持简体中文、English、日本語、Français，首次打开按浏览器语言自动匹配，也可在页面顶部手动切换。切换后会记住选择，也可用 `?lang=zh|en|ja|fr` 直接指定。
+
+### 深色模式
+
+跟随系统的 `prefers-color-scheme`，浅色为紙本色，深色为墨底朱砂。二维码预览区始终跟随你选的背景色，两种模式下扫码表现一致。
 
 ### 使用提示
 
@@ -50,7 +54,7 @@ git clone https://github.com/princejia/yinma-qr.git
 cd yinma-qr
 ```
 
-直接用浏览器打开 `index.html` 即可，或用任意静态服务器：
+直接用浏览器打开 `index.html` 即可，或用任意静态服务器（推荐，`file://` 下自托管字体会被浏览器拦截）：
 
 ```bash
 npx serve .
@@ -67,15 +71,23 @@ npx serve .
 ## 技术说明
 
 - 单文件实现，HTML / CSS / 原生 JavaScript，零构建流程
-- 二维码渲染依赖 [QRious](https://github.com/neocotic/qrious)（通过 CDN 引入）
+- 二维码渲染依赖 [QRious](https://github.com/neocotic/qrious)，已自托管在 `vendor/`，不依赖任何第三方 CDN
+- 字体也全部自托管：标题用的衬线体已子集化到只包含「印码闲章閑」五个字（1.6KB），等宽体只保留 latin 子集；正文走系统字体栈
 - Logo 图片经 `FileReader` 在本地读取为 Data URL，不发起任何网络请求
 - 上传的 Logo 限制为图片类型且不超过 2MB
+- Google Analytics 默认拒绝广告类存储，欧盟 / 英国 / 瑞士等地区包括分析存储也一并拒绝（Consent Mode v2）
 
 ## 项目结构
 
 ```
-index.html    完整应用（结构 + 样式 + 逻辑）
-README.md     本文档
+index.html              完整应用（结构 + 样式 + 逻辑）
+vendor/qrious.min.js    二维码引擎
+vendor/fonts/           子集化字体
+icon.svg                图标（矢量）
+icon-32/192/512.png     图标（位图）
+apple-touch-icon.png    iOS 主屏图标
+site.webmanifest        PWA 清单
+README.md               本文档
 ```
 
 ## 路线图
