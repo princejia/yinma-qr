@@ -1,0 +1,15 @@
+{
+  "name": "印码 · 二维码生成器",
+  "short_name": "印码",
+  "description": "输入链接或文字，像盖一枚印章一样生成二维码。全部在浏览器本地完成，不上传任何数据。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#B8302A",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
