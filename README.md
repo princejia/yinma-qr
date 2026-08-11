@@ -72,7 +72,7 @@ npx serve .
 
 - 单文件实现，HTML / CSS / 原生 JavaScript，零构建流程
 - 二维码渲染依赖 [QRious](https://github.com/neocotic/qrious)，已自托管在 `vendor/`，不依赖任何第三方 CDN
-- 字体也全部自托管：标题用的衬线体已子集化到只包含「印码闲章閑」五个字（1.6KB），等宽体只保留 latin 子集；正文走系统字体栈
+- 字体全部自托管：标题的衬线体子集化到只含「印码闲章阆」五个字（1.6KB），拉丁字母走 Lora 可变字体的 latin 子集（34KB），汉字正文交给系统字体栈，数字与色值用系统等宽体
 - Logo 图片经 `FileReader` 在本地读取为 Data URL，不发起任何网络请求
 - 上传的 Logo 限制为图片类型且不超过 2MB
 - Google Analytics 默认拒绝广告类存储，欧盟 / 英国 / 瑞士等地区包括分析存储也一并拒绝（Consent Mode v2）

@@ -68,9 +68,10 @@
     font-display:swap;
     unicode-range:U+5370, U+7801, U+7AE0, U+9591, U+95F2;
   }
+  /* 拉丁字母子集，可变字重 400-700 */
   @font-face{
-    font-family:'JetBrains Mono';
-    src:url('vendor/fonts/jetbrains-mono-latin.woff2') format('woff2');
+    font-family:'Lora';
+    src:url('vendor/fonts/lora.woff2') format('woff2-variations');
     font-weight:400 700;
     font-display:swap;
     unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212;
@@ -78,8 +79,8 @@
   :root{
     --paper: #F5F0E6;
     --paper-deep: #EDE5D3;
-    --ink: #20242E;
-    --ink-soft: #565C6B;
+    --ink: #2E2820;
+    --ink-soft: #675E51;
     --seal: #B8302A;
     --seal-deep: #8F2420;
     --seal-text: #B8302A;
@@ -87,28 +88,30 @@
     --gold: #7A5C26;
     --line: #D8D0BC;
     --white: #FFFDF8;
-    --rule: rgba(32,36,46,0.05);
-    --rule-strong: rgba(32,36,46,0.035);
-    --shadow-sm: rgba(32,36,46,0.04);
-    --shadow-lg: rgba(32,36,46,0.06);
-    --shadow-qr: rgba(32,36,46,0.12);
-    --font-display: 'YinMa Seal', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
+    --rule: rgba(46,40,32,0.055);
+    --rule-strong: rgba(46,40,32,0.04);
+    --shadow-sm: rgba(46,40,32,0.05);
+    --shadow-lg: rgba(46,40,32,0.07);
+    --shadow-qr: rgba(46,40,32,0.14);
+    --font-display: 'YinMa Seal', 'Lora', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
     --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* 拉丁走衬线体，汉字回落正文字体（小字号宋体在 Windows 上发死） */
+    --font-accent: 'Lora', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --paper: #191C22;
-      --paper-deep: #22262E;
+      --paper: #1C1915;
+      --paper-deep: #24211B;
       --ink: #ECE6DA;
-      --ink-soft: #9AA0AC;
+      --ink-soft: #A69C8D;
       --seal: #C33A32;
       --seal-deep: #D8564D;
       --seal-text: #F08A80;
       --on-seal: #FFF4EC;
       --gold: #C9A25A;
-      --line: #363B46;
-      --white: #21252D;
+      --line: #3A342C;
+      --white: #24211C;
       --rule: rgba(236,230,218,0.05);
       --rule-strong: rgba(236,230,218,0.04);
       --shadow-sm: rgba(0,0,0,0.3);
@@ -125,6 +128,9 @@
     background-size: 22px 22px;
     color:var(--ink);
     font-family:var(--font-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     min-height:100vh;
     min-height:100dvh;
     display:flex;
@@ -147,10 +153,10 @@
     margin-bottom: 22px;
   }
   .lang-btn{
-    font-family:var(--font-mono);
-    font-size: 11px;
+    font-family:var(--font-accent);
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     padding: 5px 11px;
     border-radius: 2px;
     background: transparent;
@@ -164,9 +170,10 @@
     border-color: var(--line);
   }
   .eyebrow{
-    font-family:var(--font-mono);
+    font-family:var(--font-accent);
     font-size: 12px;
-    letter-spacing: 0.18em;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     color: var(--gold);
     text-transform: uppercase;
     margin-bottom: 10px;
@@ -176,7 +183,7 @@
     font-weight: 900;
     font-size: clamp(32px, 5vw, 48px);
     margin: 0 0 10px;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.05em;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
@@ -211,20 +218,20 @@
   label{
     display:block;
     font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
     color: var(--ink-soft);
     margin-bottom: 8px;
     text-transform: uppercase;
   }
-  input[type="text"], select{
+  input[type="text"], input[type="tel"], input[type="email"], input[type="url"], select{
     width:100%;
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 3px;
     background: var(--paper);
-    font-family:var(--font-mono);
-    font-size: 14px;
+    font-family:var(--font-body);
+    font-size: 15px;
     color: var(--ink);
     outline: none;
     transition: border-color .15s ease;
@@ -258,6 +265,7 @@
     font-family:var(--font-mono);
     font-size: 12px;
     color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
   }
   .slider-row{
     display:flex;
@@ -274,12 +282,13 @@
     color: var(--ink-soft);
     min-width: 44px;
     text-align:right;
+    font-variant-numeric: tabular-nums;
   }
   .hint{
     font-size: 12px;
     color: var(--ink-soft);
     margin-top: 6px;
-    line-height: 1.5;
+    line-height: 1.6;
   }
   .actions{
     margin-top: 30px;
@@ -289,7 +298,7 @@
   }
   button{
     font-family:var(--font-body);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 14px;
     padding: 13px 20px;
     border-radius: 3px;
@@ -345,6 +354,7 @@
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
+    font-variant-numeric: tabular-nums;
   }
   .logo-row{
     display:flex;
@@ -517,19 +527,20 @@
     image-rendering: pixelated;
   }
   .qr-empty{
-    font-family:var(--font-mono);
-    font-size: 11px;
+    font-family:var(--font-accent);
+    font-size: 12px;
     color: var(--ink-soft);
     text-align:center;
     padding: 20px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
+    line-height: 1.8;
   }
   .caption{
     margin-top: 24px;
-    font-family:var(--font-mono);
+    font-family:var(--font-accent);
     font-size: 12px;
     color: var(--ink-soft);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-align:center;
   }
   .caption b{ color: var(--seal-text); font-weight:600; }
@@ -634,8 +645,8 @@
         <div class="field">
           <label for="fgColor" data-i18n="fg">前景色</label>
           <div class="color-field">
-            <input type="color" id="fgColor" value="#20242E">
-            <span id="fgVal">#20242E</span>
+            <input type="color" id="fgColor" value="#2E2820">
+            <span id="fgVal">#2E2820</span>
           </div>
         </div>
         <div class="field">
